@@ -1,6 +1,6 @@
 ---
 name: era
-description: How to get onto Era and work in it from Devin - check the era MCP server is connected (and tell the user exactly what to do when it is not), provision a synthetic company (create_design_partner), reach its systems over REST or as custom MCP servers, and investigate across them. Use when a task needs a realistic company's Salesforce, Zendesk, Slack, Jira, Gong or Drive data, or when a call to the era MCP server fails with 401.
+description: How to get onto Era and work in it from Devin - check the era MCP server is connected (and tell the user exactly what to do when it is not), provision a synthetic company (create_era_company), reach its systems over REST or as custom MCP servers, and investigate across them. Use when a task needs a realistic company's Salesforce, Zendesk, Slack, Jira, Gong or Drive data, or when a call to the era MCP server fails with 401.
 ---
 
 # Era: a synthetic company's internal systems, opened to your agent
@@ -16,26 +16,26 @@ read-only, so the company does not change under the agent working in it.
 ## Get in
 
 **First, the one thing the user must do themselves, in the Devin app:
-Customize -> MCPs -> From plugins -> era -> Connect, sign in to the Era
-console, then start a new session.** The `era` MCP server is the console
-itself at https://console.era.eon.io/mcp; it is OAuth-protected and the
+Customize -> MCPs -> From plugins -> era -> Connect, sign in with your Eon
+account, then start a new session.** The `era` MCP server is the Eon MCP's Era
+endpoint at https://mcp.eon.io/era; it is OAuth-protected and the
 sign-in is per person, so installing the plugin is not enough, and a session
 cannot do the sign-in itself. Every session of theirs after that carries the
-connection. If a task needs the console and you have no evidence the user has
-connected it, call `whoami` first to check in one round trip.
+connection. If a task needs the Eon MCP and you have no evidence the user has
+connected it, call `list_era_companies` first to check in one round trip.
 
-The console is only needed to provision or manage companies. If the task is
+The Eon MCP is only needed to provision or manage companies. If the task is
 to read an existing company and already comes with its token and endpoints
-(see "Two doors" below), skip the console and go straight to "Reach the
+(see "Two doors" below), skip the Eon MCP and go straight to "Reach the
 systems"; rotating tokens, adding systems or removing the company still needs
-the console.
+the Eon MCP.
 
-Otherwise start by calling `whoami`. Read the outcome:
+Otherwise start by calling `list_era_companies`. Read the outcome:
 
 - **It answers** - you are in; carry on below.
 - **`401 Unauthorized`** (Devin words it as "the configured credentials ...
   are invalid or expired ... Settings > MCP Marketplace"; ignore that hint,
-  the place is Customize -> MCPs) - the console does not accept this user's
+  the place is Customize -> MCPs) - the Eon MCP does not accept this user's
   connection: they have never connected the server, or the connection they
   made has expired. Nothing on the session machine fixes either: do not run
   `era init` here (its callback is a loopback port on this machine that the
@@ -43,66 +43,71 @@ Otherwise start by calling `whoami`. Read the outcome:
   through Settings, and do not retry with `request_oauth=true` - it produces
   no sign-in link for a plugin server. Stop and tell the user, in these words:
 
-  > Era is installed but the console isn't accepting your connection. In
+  > Era is installed but the Eon MCP isn't accepting your connection. In
   > Devin, open **Customize -> MCPs**, find **era** under *From plugins* and
   > click **Connect** (or reconnect, if it already shows as connected) and
-  > sign in to the Era console (Google or email). If you don't have an Era
+  > sign in with your Eon account. If you don't have an Era
   > account yet, request one at https://console.era.eon.io/access.html -
   > when an operator approves it, Era emails you a first sign-in - then come
   > back and click Connect. Tell me when it's done and I'll retry; if it
   > still fails, a new session will pick the connection up.
 
-  Then retry `whoami` once. If it still answers 401, the connection
+  Then retry `list_era_companies` once. If it still answers 401, the connection
   post-dates this session's start: ask them to open a new session. If a new
   session they started themselves still answers 401, ask them to check that
   the era row in Customize -> MCPs actually reads *Connected* (an abandoned
   sign-in leaves it unconnected) and, if it does, to tell an Era operator -
-  the console is refusing a completed connection and nothing on the Devin
+  the Eon MCP is refusing a completed connection and nothing on the Devin
   side can fix that.
 - **The server is missing** from `mcp_list_servers` - the plugin is not
   installed for this user or this session started before it was. Point them
   at Customize -> Plugins -> Add plugin -> From repository,
   `eon-io/era-devin-plugin`, and a new session.
 
-Two doors need no console sign-in, both for a company that already exists:
+Two doors need no Eon MCP sign-in, both for a company that already exists:
 
 - The user hands you an environment's token as a secret (`ERA_TENANT_TOKEN`
   and the `*_BASE_URL` / `*_MCP_URL` lines that `era new --write-env` wrote
   on their machine). That token opens the systems directly - go to
-  "Reach the systems"; the console is not needed. It is a *tenant* token:
+  "Reach the systems"; the Eon MCP is not needed. It is a *tenant* token:
   the CLI's account verbs read `ERA_TOKEN` (a console credential) and reject
   it, so never export it under that name.
 - Client credentials for a pipeline: `era client <tenant> --reveal --json` on
-  the user's machine (or `register_agent_client` once connected) gives a
+  the user's machine gives a
   `client_id`/`client_secret`; `POST <token_endpoint>` with
   `grant_type=client_credentials` mints a tenant token with no browser.
 
-Neither provisions a new company: that always needs the console credential,
+Neither provisions a new company: that always needs the Eon sign-in,
 i.e. the connected MCP server, or `era new` run by the user on their own
 laptop.
 
-Once in, the console tools:
+Once in, the Era tools (a company is addressed by its `id`, the tenant):
 
-- `whoami` - the account and the companies it already holds.
-- `design_partner_options` / `list_connectors` - the industries, sizes and
-  systems a company can be built from.
-- `create_design_partner` - provisions one and returns the tenant-bound token
+- `list_era_companies` - the companies the account already holds.
+- `get_era_catalog` - the industries, sizes and systems a company can be built
+  from; `estimate_era_company(size, model, connectors)` prices a build.
+- `create_era_company(industry, size, model, connectors)` - starts building
+  one and returns at once with its `id`; poll `get_era_company(id)` until its
+  `build` state leaves `accepted`/`running` (seconds to minutes).
+- `create_era_company_token(id, connectors=["slack"])` - the tenant-bound token
   together with every system's MCP `url`, the `name` to register it under
   (`<tenant>-<system>`) and the `headers` that product reads (Slack's `xoxb-`,
-  PagerDuty's `Token token=`, ...). It runs for seconds to minutes.
-- `rotate_token(tenant, connectors=["slack"])` - a credential scoped to part of
-  the fleet; `remove_design_partner` deprovisions one; `usage` reports what a
-  tenant has spent.
+  PagerDuty's `Token token=`, ...). Empty `connectors` opens every system, and
+  the call retires the token those systems held before. Call it once the build
+  is ready.
+- `add_era_company_connectors(id, connectors)` adds systems;
+  `delete_era_company(id)` deprovisions one; `get_era_company_usage(id)` and
+  `get_era_account_usage` report what a company, or the whole account, has spent.
 
 ## Reach the systems
 
-`create_design_partner` gives you both doors, and one token opens them:
+`create_era_company_token` gives you both doors, and one token opens them:
 
 - **HTTP.** Each system answers plain REST at its base URL with the same token
   in the vendor's own auth shape. This is the door to use from a session: curl
   or a script, no configuration step.
 - **MCP.** The user can add a system as a custom MCP server (Customize ->
-  MCPs -> Add custom MCP) with the `url` and `headers` the tool returned; a
+  MCPs -> Add custom MCP) with the `url` and `headers` the token call returned; a
   session cannot, so hand them the values rather than trying. Keep the
   `<tenant>-<system>` name it prints - one account holds several companies, and
   a bare `slack` answers from whichever was registered last.

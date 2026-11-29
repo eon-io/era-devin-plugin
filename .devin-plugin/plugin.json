@@ -12,7 +12,7 @@
   ],
   "mcpServers": {
     "era": {
-      "url": "https://console.era.eon.io/mcp",
+      "url": "https://mcp.eon.io/era",
       "transport": "http"
     }
   }
