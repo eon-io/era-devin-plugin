@@ -1,7 +1,8 @@
 # Era Devin plugin
 
 Era is Eon's synthetic-company platform at https://console.era.eon.io. This
-plugin gives Devin Era's console MCP server and the `era` skill.
+plugin gives Devin Era's MCP server on the Eon MCP (https://mcp.eon.io/era)
+and the `era` skill.
 
 ## Before anything else: Connect the server
 
@@ -10,7 +11,7 @@ the sign-in is per person, so **the first thing to do after installing** is:
 
 1. In the Devin app open **Customize → MCPs**.
 2. Under **From plugins**, find the **era** row and click **Connect**.
-3. Sign in to the Era console (Google or email) and approve.
+3. Sign in with your Eon account in the browser window the Eon MCP opens, and approve.
 4. Start a **new session** — sessions only pick the connection up at start.
 
 Until you do this, every call Devin makes to the server answers
@@ -34,7 +35,7 @@ companies on one account. Each member still does the Connect step once.
 
 ## What the skill covers
 
-Provisioning a synthetic company over the console MCP (`create_design_partner`),
+Provisioning a synthetic company over the Eon MCP (`create_era_company`),
 reaching its systems over REST with the tenant token or as custom MCP servers,
 what to do on a 401, and how to investigate across the connected systems. The
 reference is https://console.era.eon.io/docs.html; machine-readable facts are
