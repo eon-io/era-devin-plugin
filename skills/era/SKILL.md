@@ -17,7 +17,7 @@ read-only, so the company does not change under the agent working in it.
 
 Era's management tools live in the Eon MCP at https://mcp.eon.io/era, as
 `{"type":"http","url":"https://mcp.eon.io/era"}`. Sign-in is Eon OAuth in the MCP client, so installing the plugin is not
-enough, and a session cannot do the sign-in itself. To connect it, In the Devin app: Customize -> MCPs -> Add custom MCP, with the URL above, then Connect and sign in with Eon.
+enough, and a session cannot do the sign-in itself. To connect it, in a Devin CLI terminal, the user runs `devin mcp login era` and signs in with Eon in the browser. If that reports no server named era (an organization can disable Devin CLI plugins, and the plugin's server is then missing), they first run `devin mcp add --transport http era https://mcp.eon.io/era`. In the Devin app: Customize -> MCPs -> Add custom MCP, with the URL above, then Connect and sign in with Eon. Do not fall back to `era init` to get signed in: an out-of-date `era` CLI signs in to the Era console, which an Eon-only account cannot use.
 
 Start by calling `list_era_companies`. If it answers, you are in. If it fails with
 `401 Unauthorized`, the connection was never made or has expired: reconnect the same
@@ -100,9 +100,9 @@ With the token and URLs `create_era_company_token` returns, two more doors open:
 
 
 The CLI path (`era init`, `era new`, `era mcp <tenant>`) does the same
-from the user's own terminal; on a session machine only the token-bearing verbs
-(`era token`) are useful, with `ERA_TOKEN` set for the process.
-`era check <repo>` needs no sign-in: it lists a repo's AWS SDK calls and whether
+from the user's own terminal; on a session machine only the token-bearing verb
+(`era token`) is useful, with `ERA_TOKEN` set for the process.
+`era check <repo> --manifest FILE` needs no sign-in: it lists a repo's AWS SDK calls and whether
 Era's AWS simulator answers each with the company's records, empty, or not at all.
 
 Machine-readable facts and limits are at
