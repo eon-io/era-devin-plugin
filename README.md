@@ -19,6 +19,24 @@ Until you do this, every call Devin makes to the server answers
 the place is Customize → MCPs) and the skill makes Devin stop and ask you for
 exactly these steps.
 
+### From the Devin CLI
+
+A terminal session has no Customize menu. Sign in to the server from the
+terminal instead:
+
+```
+devin mcp login era
+```
+
+If that reports no server named `era` (an organization can turn Devin CLI
+plugins off, and the plugin's server is then missing), add it by address
+first, then sign in:
+
+```
+devin mcp add --transport http era https://mcp.eon.io/era
+devin mcp login era
+```
+
 No Era account yet? Request one at https://console.era.eon.io/access.html.
 When an operator approves it, Era emails you a first sign-in; then do the
 steps above.
